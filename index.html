@@ -395,6 +395,13 @@ footer {
         grid-template-columns: repeat(2,1fr);
     }
 }
+
+/* COMPLETE APP PAGES + CONTROLS */
+button,select,textarea{font:inherit}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}.page-view{display:none;animation:fadeIn .22s ease}.page-view.active-page{display:block}@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.page-heading p{color:var(--muted);margin-top:6px}.panel{background:var(--panel);border:1px solid #24473b;padding:22px;border-radius:17px;margin-bottom:18px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.toolbar button,.utility-btn{background:#205c47;color:white;border:0;padding:10px 14px;border-radius:9px;cursor:pointer}.toolbar button:hover,.utility-btn:hover{background:#318365}.danger-btn{background:#743b37!important}.muted{color:var(--muted)}.list-item{padding:15px;border:1px solid #294b40;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;gap:15px;align-items:center}.list-item p{color:var(--muted);font-size:13px;margin-top:5px;overflow-wrap:anywhere}.list-actions{display:flex;gap:7px;flex-wrap:wrap}.empty-state{text-align:center;padding:35px 15px;color:var(--muted)}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid #294b40}.setting-row:last-child{border:0}.setting-row select,.setting-row input{max-width:220px}.status-line{min-height:20px}.small-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}.inline-label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}.hero-art{line-height:1.35}.feature-note{font-size:12px;color:var(--muted);margin-top:12px}.mobile-menu-hint{display:none}
+@media(max-width:650px){.page-heading{align-items:flex-start;flex-direction:column}.setting-row{align-items:flex-start;flex-direction:column}.setting-row select,.setting-row input{max-width:none;width:100%}.list-item{align-items:flex-start;flex-direction:column}.mobile-menu-hint{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}}
+
 </style>
 </head>
 
@@ -430,436 +437,68 @@ footer {
 
 </aside>
 
-<main class="main" id="home">
-
-<div class="topbar">
-<div>
-<h2>Welcome to LinguaX 👋</h2>
-<p>Break language barriers. Connect with the world.</p>
-</div>
-<div class="badge">🌐 Universal Translator</div>
-</div>
-
-<section class="hero">
-
-<div>
-<h1>The Ultimate <span>Translation</span> App</h1>
-<p>
-Speak, translate and communicate with people
-around the world. All languages in one place.
-</p>
-</div>
-
-<div class="hero-art">🌍 🗣️ 🎧</div>
-
+<main class="main">
+<section class="page-view active-page" id="page-home">
+ <div class="topbar"><div><h2>Welcome to LinguaX 👋</h2><p>Break language barriers. Connect with the world.</p></div><div class="badge">🌐 Universal Translator</div></div>
+ <section class="hero"><div><h1>The Ultimate <span>Translation</span> App</h1><p>Speak, translate and communicate with people<br>around the world. Many languages in one place.</p></div><div class="hero-art">🌍 🗣️ 🎧</div></section>
+ <h2 class="section-title">Explore Translation Tools</h2>
+ <div class="cards">
+  <div class="card"><div class="icon">🎤</div><h3>Voice to Text</h3><p>Speak naturally and watch your words appear automatically.</p><button onclick="openTranslator('voice')">Start Speaking →</button></div>
+  <div class="card"><div class="icon">🌍</div><h3>Voice Translation</h3><p>Speak in your language and translate into another language.</p><button onclick="openTranslator('voice-translate')">Translate Voice →</button></div>
+  <div class="card"><div class="icon">✍️</div><h3>Text Translation</h3><p>Write anything and translate it into your desired language.</p><button onclick="openTranslator()">Translate Text →</button></div>
+ </div>
+ <section class="translator" id="translator-panel"><h2>🌐 Language Translator</h2><div class="language-row"><select id="sourceLang" aria-label="Source language"></select><button class="swap" onclick="swapLanguages()" title="Swap languages">⇄</button><select id="targetLang" aria-label="Target language"></select></div>
+  <div class="translation-box"><div><textarea id="inputText" placeholder="Enter text or use microphone..."></textarea><div class="actions"><button id="micButton" onclick="startVoice()">🎤 Speak</button><button onclick="stopVoice()">⏹ Stop</button><button onclick="clearText()">🗑️ Clear</button><button onclick="copyInput()">📋 Copy</button></div></div>
+  <div><textarea id="outputText" placeholder="Translation appears here..." readonly></textarea><div class="actions"><button class="primary" id="translateButton" onclick="translateText()">🌍 Translate</button><button onclick="speakOutput()">🔊 Listen</button><button onclick="copyOutput()">📋 Copy</button><button onclick="addFavorite()">⭐ Save</button></div></div></div>
+  <p id="status" class="status-line" style="color:#45d6a0;margin-top:15px;font-size:13px" role="status">Ready to translate.</p><p class="small-note">Translation uses an online community translation service. Results and supported language pairs may vary; an internet connection is required.</p>
+ </section>
+ <h2 class="section-title">More Features</h2><div class="bottom-grid">
+  <div class="bottom-card" onclick="speakOutput()"><div>🔊</div><p>Text to Speech</p></div><div class="bottom-card" onclick="showPage('history')"><div>📜</div><p>History</p></div><div class="bottom-card" onclick="shareOutput()"><div>📋</div><p>Copy & Share</p></div><div class="bottom-card" onclick="showPage('translator')"><div>🌎</div><p>Multi Language</p></div><div class="bottom-card" onclick="showPage('settings')"><div>📡</div><p>Offline & Settings</p></div>
+ </div><footer>🌍 LinguaX — Connecting the World Through Language.<br><br>Powered by Smart Translation Technology.</footer>
 </section>
-
-<h2 class="section-title">Explore Translation Tools</h2>
-
-<div class="cards">
-
-<div class="card">
-<div class="icon">🎤</div>
-<h3>Voice to Text</h3>
-<p>Speak naturally and watch your words appear automatically.</p>
-<button onclick="startVoice()">Start Speaking →</button>
-</div>
-
-<div class="card">
-<div class="icon">🌍</div>
-<h3>Voice Translation</h3>
-<p>Speak in your language and translate into another language.</p>
-<button onclick="startVoice()">Translate Voice →</button>
-</div>
-
-<div class="card">
-<div class="icon">✍️</div>
-<h3>Text Translation</h3>
-<p>Write anything and translate it into your desired language.</p>
-<button onclick="document.getElementById('translator').scrollIntoView()">Translate Text →</button>
-</div>
-
-</div>
-
-<section class="translator" id="translator">
-
-<h2>🌐 Language Translator</h2>
-
-<div class="language-row">
-
-<select id="sourceLang"></select>
-
-<button class="swap" onclick="swapLanguages()">⇄</button>
-
-<select id="targetLang"></select>
-
-</div>
-
-<div class="translation-box">
-
-<div>
-<textarea id="inputText" placeholder="Enter text or use microphone..."></textarea>
-
-<div class="actions">
-<button onclick="startVoice()">🎤 Speak</button>
-<button onclick="clearText()">🗑️ Clear</button>
-<button onclick="copyInput()">📋 Copy</button>
-</div>
-</div>
-
-<div>
-<textarea id="outputText" placeholder="Translation appears here..." readonly></textarea>
-
-<div class="actions">
-<button class="primary" onclick="translateText()">🌍 Translate</button>
-<button onclick="speakOutput()">🔊 Listen</button>
-<button onclick="copyOutput()">📋 Copy</button>
-</div>
-</div>
-
-</div>
-
-<p id="status" style="color:#45d6a0;margin-top:15px;font-size:13px;">
-Ready to translate.
-</p>
-
-</section>
-
-<h2 class="section-title">More Features</h2>
-
-<div class="bottom-grid">
-
-<div class="bottom-card" onclick="speakOutput()">
-<div>🔊</div>
-<p>Text to Speech</p>
-</div>
-
-<div class="bottom-card" onclick="showHistory()">
-<div>📜</div>
-<p>History</p>
-</div>
-
-<div class="bottom-card" onclick="copyOutput()">
-<div>📋</div>
-<p>Copy & Share</p>
-</div>
-
-<div class="bottom-card">
-<div>🌎</div>
-<p>Multi Language</p>
-</div>
-
-<div class="bottom-card">
-<div>📡</div>
-<p>Offline Mode</p>
-</div>
-
-</div>
-
-<footer>
-🌍 LinguaX — Connecting the World Through Language.
-<br><br>
-Powered by Smart Translation Technology.
-</footer>
-
+<section class="page-view" id="page-translator"><div class="page-heading"><div><h2>🌍 Translator</h2><p>Type or speak, then translate between languages.</p></div></div><div class="panel"><p>Use the translation workspace on your Home dashboard.</p><button class="utility-btn" onclick="openTranslator()">Open translation workspace →</button></div></section>
+<section class="page-view" id="page-history"><div class="page-heading"><div><h2>📜 Translation History</h2><p>Your recent translations are saved on this device.</p></div><button class="utility-btn danger-btn" onclick="clearHistory()">Clear history</button></div><div class="panel" id="historyList"></div></section>
+<section class="page-view" id="page-favorites"><div class="page-heading"><div><h2>⭐ Favorites</h2><p>Keep translations you want to find again.</p></div></div><div class="panel" id="favoritesList"></div></section>
+<section class="page-view" id="page-settings"><div class="page-heading"><div><h2>⚙️ Settings</h2><p>Manage speech preferences and locally stored app data.</p></div></div><div class="panel">
+ <div class="setting-row"><div><b>Speech rate</b><p class="small-note">Adjust spoken translation speed.</p></div><select id="speechRate"><option value="0.75">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></div>
+ <div class="setting-row"><div><b>Auto speak translated text</b><p class="small-note">Read the result aloud after translation.</p></div><input type="checkbox" id="autoSpeak" style="width:20px;height:20px"></div>
+ <div class="setting-row"><div><b>Microphone language</b><p class="small-note">Speech recognition follows the selected source language.</p></div><span class="muted">Uses Source Language selector</span></div>
+ <div class="setting-row"><div><b>Offline access</b><p class="small-note">Saved history and favorites remain available offline. New translations require internet.</p></div><span>📡 Local data</span></div>
+ <div class="toolbar"><button class="danger-btn" onclick="clearAllData()">Clear all local app data</button></div>
+ </div></section>
+<section class="page-view" id="page-about"><div class="page-heading"><div><h2>ℹ️ About LinguaX</h2><p>Language tools for easier communication.</p></div></div><div class="panel"><h3>🌍 LinguaX Universal Translator</h3><p class="muted" style="line-height:1.8;margin-top:12px">LinguaX brings text translation, speech recognition, spoken output, translation history and favorites into one simple workspace. It uses browser speech capabilities and an online translation service. Availability and accuracy depend on your browser, internet connection and the language pair.</p><p class="small-note">LinguaX is a learning project and is not a certified or professional translation service.</p></div></section>
 </main>
 </div>
 
 <script>
-
-/* LANGUAGE DATABASE */
-
-const languages = {
-"English":"en",
-"Urdu":"ur",
-"Sindhi":"sd",
-"Hindi":"hi",
-"Arabic":"ar",
-"Chinese":"zh-CN",
-"Japanese":"ja",
-"Korean":"ko",
-"French":"fr",
-"German":"de",
-"Spanish":"es",
-"Italian":"it",
-"Portuguese":"pt",
-"Russian":"ru",
-"Turkish":"tr",
-"Bengali":"bn",
-"Punjabi":"pa",
-"Persian":"fa",
-"Indonesian":"id",
-"Malay":"ms",
-"Thai":"th",
-"Vietnamese":"vi",
-"Greek":"el",
-"Dutch":"nl",
-"Polish":"pl",
-"Swedish":"sv",
-"Norwegian":"no",
-"Danish":"da",
-"Finnish":"fi",
-"Hebrew":"he",
-"Swahili":"sw",
-"Ukrainian":"uk",
-"Romanian":"ro",
-"Czech":"cs",
-"Hungarian":"hu",
-"Filipino":"tl",
-"Nepali":"ne",
-"Tamil":"ta",
-"Telugu":"te",
-"Marathi":"mr",
-"Gujarati":"gu",
-"Kannada":"kn",
-"Malayalam":"ml",
-"Pashto":"ps",
-"Somali":"so",
-"Serbian":"sr",
-"Croatian":"hr",
-"Bulgarian":"bg",
-"Albanian":"sq",
-"Amharic":"am"
-};
-
-const source = document.getElementById("sourceLang");
-const target = document.getElementById("targetLang");
-
-for (let name in languages) {
-    source.add(new Option(name,languages[name]));
-    target.add(new Option(name,languages[name]));
-}
-
-source.value = "en";
-target.value = "ur";
-
-/* SWAP */
-
-function swapLanguages() {
-    let a = source.value;
-    source.value = target.value;
-    target.value = a;
-
-    let input = document.getElementById("inputText");
-    let output = document.getElementById("outputText");
-
-    let temp = input.value;
-    input.value = output.value;
-    output.value = temp;
-}
-
-/* TRANSLATION */
-
-async function translateText() {
-
-    const text = document.getElementById("inputText").value.trim();
-    const output = document.getElementById("outputText");
-    const status = document.getElementById("status");
-
-    if (!text) {
-        status.textContent = "Please enter some text first.";
-        return;
-    }
-
-    status.textContent = "Translating...";
-
-    try {
-
-        const url =
-        "https://api.mymemory.translated.net/get?q=" +
-        encodeURIComponent(text) +
-        "&langpair=" +
-        source.value + "|" + target.value;
-
-        const response = await fetch(url);
-        const data = await response.json();
-
-        if (data.responseStatus !== 200) {
-            throw new Error("Translation unavailable");
-        }
-
-        output.value = data.responseData.translatedText;
-
-        status.textContent = "Translation completed! ✅";
-
-        saveHistory(text,output.value);
-
-    } catch(error) {
-
-        status.textContent =
-        "Translation failed. Please check your internet connection or try again.";
-
-    }
-}
-
-/* VOICE RECOGNITION */
-
-let recognition;
-
-function startVoice() {
-
-    const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-        alert("Voice recognition is not supported in this browser. Please try Chrome.");
-        return;
-    }
-
-    recognition = new SpeechRecognition();
-
-    recognition.lang = source.value;
-    recognition.continuous = true;
-    recognition.interimResults = true;
-
-    const input = document.getElementById("inputText");
-    const status = document.getElementById("status");
-
-    status.textContent = "🎤 Listening... Speak now.";
-
-    recognition.onresult = function(event) {
-
-        let finalText = "";
-        let interimText = "";
-
-        for (let i = 0; i < event.results.length; i++) {
-
-            if (event.results[i].isFinal) {
-                finalText += event.results[i][0].transcript + " ";
-            } else {
-                interimText += event.results[i][0].transcript;
-            }
-
-        }
-
-        input.value = finalText + interimText;
-
-    };
-
-    recognition.onerror = function() {
-        status.textContent = "Voice recognition error. Please try again.";
-    };
-
-    recognition.onend = function() {
-        status.textContent = "Voice input stopped.";
-    };
-
-    recognition.start();
-}
-
-/* SPEECH OUTPUT */
-
-function speakOutput() {
-
-    const text = document.getElementById("outputText").value;
-
-    if (!text) {
-        alert("No translated text available.");
-        return;
-    }
-
-    const speech = new SpeechSynthesisUtterance(text);
-
-    speech.lang = target.value;
-
-    window.speechSynthesis.speak(speech);
-}
-
-/* COPY */
-
-function copyInput() {
-    copyText("inputText");
-}
-
-function copyOutput() {
-    copyText("outputText");
-}
-
-function copyText(id) {
-
-    const text = document.getElementById(id).value;
-
-    if (!text) return;
-
-    navigator.clipboard.writeText(text)
-    .then(() => {
-        document.getElementById("status").textContent = "Copied successfully! ✅";
-    })
-    .catch(() => {
-        document.getElementById(id).select();
-        document.execCommand("copy");
-    });
-
-}
-
-/* CLEAR */
-
-function clearText() {
-    document.getElementById("inputText").value = "";
-    document.getElementById("outputText").value = "";
-    document.getElementById("status").textContent = "Text cleared.";
-}
-
-/* HISTORY */
-
-function saveHistory(input,output) {
-
-    let history = JSON.parse(localStorage.getItem("linguaxHistory") || "[]");
-
-    history.unshift({
-        input,
-        output,
-        date: new Date().toLocaleString()
-    });
-
-    history = history.slice(0,50);
-
-    localStorage.setItem("linguaxHistory",JSON.stringify(history));
-}
-
-function showHistory() {
-
-    let history = JSON.parse(localStorage.getItem("linguaxHistory") || "[]");
-
-    if (!history.length) {
-        alert("No translation history yet.");
-        return;
-    }
-
-    alert(history.map((item,i) =>
-        (i+1) + ". " + item.input + "\n→ " + item.output
-    ).join("\n\n"));
-
-}
-
-/* NAVIGATION */
-
-function showPage(page,button) {
-
-    document.querySelectorAll(".nav button").forEach(btn => {
-        btn.classList.remove("active");
-    });
-
-    button.classList.add("active");
-
-    if (page === "translator") {
-        document.getElementById("translator").scrollIntoView({behavior:"smooth"});
-    }
-
-    else if (page === "history") {
-        showHistory();
-    }
-
-    else if (page !== "home") {
-        alert(page.charAt(0).toUpperCase() + page.slice(1) + " section will be developed in the next stage.");
-    }
-
-    else {
-        window.scrollTo({top:0,behavior:"smooth"});
-    }
-}
-
+const languages={"English":"en","Urdu":"ur","Sindhi":"sd","Hindi":"hi","Arabic":"ar","Chinese (Simplified)":"zh-CN","Japanese":"ja","Korean":"ko","French":"fr","German":"de","Spanish":"es","Italian":"it","Portuguese":"pt","Russian":"ru","Turkish":"tr","Bengali":"bn","Punjabi":"pa","Persian":"fa","Indonesian":"id","Malay":"ms","Thai":"th","Vietnamese":"vi","Greek":"el","Dutch":"nl","Polish":"pl","Swedish":"sv","Norwegian":"no","Danish":"da","Finnish":"fi","Hebrew":"he","Swahili":"sw","Ukrainian":"uk","Romanian":"ro","Czech":"cs","Hungarian":"hu","Filipino":"tl","Nepali":"ne","Tamil":"ta","Telugu":"te","Marathi":"mr","Gujarati":"gu","Kannada":"kn","Malayalam":"ml","Pashto":"ps","Somali":"so","Serbian":"sr","Croatian":"hr","Bulgarian":"bg","Albanian":"sq","Amharic":"am"};
+const source=document.getElementById('sourceLang'),target=document.getElementById('targetLang');
+Object.entries(languages).forEach(([name,code])=>{source.add(new Option(name,code));target.add(new Option(name,code));});source.value='en';target.value='ur';
+const $=id=>document.getElementById(id);const getStore=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};const setStore=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+function setStatus(msg){$('status').textContent=msg}
+function showPage(page,button){if(page==='translator'){document.querySelectorAll('.page-view').forEach(el=>el.classList.remove('active-page'));$('page-home').classList.add('active-page');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes("'translator'")));setTimeout(()=>$('translator-panel').scrollIntoView({behavior:'smooth',block:'start'}),60);return;}document.querySelectorAll('.page-view').forEach(el=>el.classList.remove('active-page'));const view=$('page-'+page);if(!view)return;view.classList.add('active-page');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes("'"+page+"'")));if(page==='history')renderHistory();if(page==='favorites')renderFavorites();window.scrollTo({top:0,behavior:'smooth'});}
+function openTranslator(mode){showPage('home');setTimeout(()=>{$('translator-panel').scrollIntoView({behavior:'smooth',block:'start'});if(mode?.includes('voice'))startVoice();else $('inputText').focus();},80)}
+function swapLanguages(){[source.value,target.value]=[target.value,source.value];const a=$('inputText').value;$('inputText').value=$('outputText').value;$('outputText').value=a;}
+async function translateText(){const text=$('inputText').value.trim();if(!text){setStatus('Please enter some text first.');$('inputText').focus();return;}if(source.value===target.value){$('outputText').value=text;setStatus('Source and target languages are the same.');return;}
+ const btn=$('translateButton');btn.disabled=true;setStatus('Translating…');try{const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(source.value+'|'+target.value);const response=await fetch(url);if(!response.ok)throw new Error('Network request failed');const data=await response.json();if(Number(data.responseStatus)!==200||!data.responseData?.translatedText)throw new Error(data.responseDetails||'Translation unavailable');const result=decodeEntities(data.responseData.translatedText);$('outputText').value=result;setStatus('Translation completed! ✅');saveHistory(text,result);if($('autoSpeak').checked)speakOutput();}catch(err){setStatus('Translation failed. Check your internet connection or try another language pair.');}finally{btn.disabled=false;}}
+function decodeEntities(value){const el=document.createElement('textarea');el.innerHTML=value;return el.value;}
+let recognition=null;function startVoice(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){setStatus('Voice recognition is not supported here. Try Google Chrome on a supported device.');return;}stopVoice();recognition=new SpeechRecognition();recognition.lang=source.value;recognition.continuous=true;recognition.interimResults=true;const input=$('inputText');const base=input.value.trim();setStatus('🎤 Listening… Speak now.');$('micButton').textContent='🎙️ Listening…';recognition.onresult=e=>{let finalText='',interim='';for(let i=0;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript;}input.value=(base?base+' ':'')+finalText+interim;};recognition.onerror=e=>{setStatus('Microphone issue: '+(e.error||'please check permission'));$('micButton').textContent='🎤 Speak';};recognition.onend=()=>{$('micButton').textContent='🎤 Speak';if($('status').textContent.startsWith('🎤'))setStatus('Voice input stopped.');};try{recognition.start();}catch{setStatus('Voice recognition could not start. Please try again.');}}
+function stopVoice(){if(recognition){try{recognition.stop()}catch{}recognition=null;}$('micButton').textContent='🎤 Speak';}
+function speakOutput(){const text=$('outputText').value.trim();if(!text){setStatus('No translated text available to read aloud.');return;}if(!('speechSynthesis'in window)){setStatus('Text-to-speech is not supported in this browser.');return;}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=target.value;utterance.rate=Number($('speechRate')?.value||1);speechSynthesis.speak(utterance);setStatus('Speaking translation…');}
+function copyText(id){const text=$(id).value;if(!text){setStatus('There is no text to copy.');return;}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>setStatus('Copied successfully! ✅')).catch(()=>fallbackCopy(id));}else fallbackCopy(id);}function fallbackCopy(id){$(id).select();try{document.execCommand('copy');setStatus('Copied successfully! ✅')}catch{setStatus('Copy is unavailable in this browser.')}}function copyInput(){copyText('inputText')}function copyOutput(){copyText('outputText')}
+async function shareOutput(){const text=$('outputText').value.trim();if(!text){setStatus('Translate some text before sharing.');return;}try{if(navigator.share)await navigator.share({title:'LinguaX translation',text});else{await navigator.clipboard.writeText(text);setStatus('Sharing is unavailable; translation copied instead.');}}catch(e){if(e.name!=='AbortError')setStatus('Could not share this translation.');}}
+function clearText(){stopVoice();$('inputText').value='';$('outputText').value='';setStatus('Text cleared.');}
+function saveHistory(input,output){const items=getStore('linguaxHistory');items.unshift({input,output,from:source.value,to:target.value,date:new Date().toLocaleString()});setStore('linguaxHistory',items.slice(0,100));}
+function renderHistory(){const box=$('historyList'),items=getStore('linguaxHistory');if(!items.length){box.innerHTML='<div class="empty-state">📜<h3>No history yet</h3><p>Your completed translations will appear here.</p></div>';return;}box.innerHTML=items.map((x,i)=>`<div class="list-item"><div><b>${escapeHTML(x.input)}</b><p>→ ${escapeHTML(x.output)}<br>${escapeHTML(x.date||'')}</p></div><div class="list-actions"><button class="utility-btn" onclick="reuseHistory(${i})">Use again</button><button class="utility-btn" onclick="favoriteHistory(${i})">⭐ Save</button></div></div>`).join('');}
+function reuseHistory(i){const x=getStore('linguaxHistory')[i];if(!x)return;source.value=x.from||'en';target.value=x.to||'ur';$('inputText').value=x.input;$('outputText').value=x.output;showPage('home');setTimeout(()=>$('translator-panel').scrollIntoView({behavior:'smooth'}),80);}
+function clearHistory(){if(!confirm('Clear all translation history on this device?'))return;localStorage.removeItem('linguaxHistory');renderHistory();}
+function addFavorite(input=$('inputText').value,output=$('outputText').value){input=input.trim();output=output.trim();if(!input||!output){setStatus('Complete a translation before saving it.');return;}const items=getStore('linguaxFavorites');if(items.some(x=>x.input===input&&x.output===output)){setStatus('This translation is already in Favorites.');return;}items.unshift({input,output,from:source.value,to:target.value,date:new Date().toLocaleString()});setStore('linguaxFavorites',items);setStatus('Added to Favorites ⭐');}
+function favoriteHistory(i){const x=getStore('linguaxHistory')[i];if(x)addFavorite(x.input,x.output);}
+function renderFavorites(){const box=$('favoritesList'),items=getStore('linguaxFavorites');if(!items.length){box.innerHTML='<div class="empty-state">⭐<h3>No favorites saved</h3><p>Use the ⭐ Save button after translating text.</p></div>';return;}box.innerHTML=items.map((x,i)=>`<div class="list-item"><div><b>${escapeHTML(x.input)}</b><p>→ ${escapeHTML(x.output)}<br>${escapeHTML(x.date||'')}</p></div><div class="list-actions"><button class="utility-btn" onclick="reuseFavorite(${i})">Use again</button><button class="utility-btn danger-btn" onclick="removeFavorite(${i})">Remove</button></div></div>`).join('');}
+function reuseFavorite(i){const x=getStore('linguaxFavorites')[i];if(!x)return;source.value=x.from||'en';target.value=x.to||'ur';$('inputText').value=x.input;$('outputText').value=x.output;showPage('home');setTimeout(()=>$('translator-panel').scrollIntoView({behavior:'smooth'}),80);}
+function removeFavorite(i){const items=getStore('linguaxFavorites');items.splice(i,1);setStore('linguaxFavorites',items);renderFavorites();}
+function clearAllData(){if(!confirm('Delete all LinguaX history and favorites saved on this device?'))return;localStorage.removeItem('linguaxHistory');localStorage.removeItem('linguaxFavorites');renderHistory();renderFavorites();alert('Local history and favorites cleared.');}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
 
 </body>
