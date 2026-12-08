@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -502,6 +502,7 @@ around the world. All languages in one place.
 
 <div class="actions">
 <button onclick="startVoice()">🎤 Speak</button>
+<button onclick="stopVoice()">⏹️ Stop</button>
 <button onclick="clearText()">🗑️ Clear</button>
 <button onclick="copyInput()">📋 Copy</button>
 </div>
@@ -651,51 +652,128 @@ function swapLanguages() {
 /* TRANSLATION */
 
 async function translateText() {
-
-    const text = document.getElementById("inputText").value.trim();
+    const input = document.getElementById("inputText");
     const output = document.getElementById("outputText");
     const status = document.getElementById("status");
+    const text = input.value.trim();
 
     if (!text) {
         status.textContent = "Please enter some text first.";
         return;
     }
 
+    if (source.value === target.value) {
+        output.value = text;
+        status.textContent = "Source and target languages are the same.";
+        return;
+    }
+
     status.textContent = "Translating...";
 
+    const translateButton = document.querySelector('.actions .primary');
+    if (translateButton) translateButton.disabled = true;
+
     try {
+        let translated = "";
 
-        const url =
-        "https://api.mymemory.translated.net/get?q=" +
-        encodeURIComponent(text) +
-        "&langpair=" +
-        source.value + "|" + target.value;
+        // First provider: Google Translate endpoint.
+        try {
+            const googleUrl =
+                "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
+                encodeURIComponent(source.value) +
+                "&tl=" +
+                encodeURIComponent(target.value) +
+                "&dt=t&q=" +
+                encodeURIComponent(text);
 
-        const response = await fetch(url);
-        const data = await response.json();
+            const googleResponse = await fetch(googleUrl, {
+                method: "GET",
+                cache: "no-store"
+            });
 
-        if (data.responseStatus !== 200) {
-            throw new Error("Translation unavailable");
+            if (!googleResponse.ok) {
+                throw new Error("Google Translate HTTP " + googleResponse.status);
+            }
+
+            const googleData = await googleResponse.json();
+
+            translated = (googleData[0] || [])
+                .map(part => part && part[0] ? part[0] : "")
+                .join("")
+                .trim();
+
+            if (!translated) {
+                throw new Error("Google Translate returned an empty result");
+            }
+
+        } catch (googleError) {
+
+            // Fallback provider: MyMemory.
+            const memoryUrl =
+                "https://api.mymemory.translated.net/get?q=" +
+                encodeURIComponent(text) +
+                "&langpair=" +
+                encodeURIComponent(source.value + "|" + target.value);
+
+            const memoryResponse = await fetch(memoryUrl, {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            if (!memoryResponse.ok) {
+                throw new Error(
+                    "Translation services are unavailable (HTTP " +
+                    memoryResponse.status + ")."
+                );
+            }
+
+            const memoryData = await memoryResponse.json();
+
+            if (
+                Number(memoryData.responseStatus) !== 200 ||
+                !memoryData.responseData ||
+                !memoryData.responseData.translatedText
+            ) {
+                const detail =
+                    memoryData.responseDetails ||
+                    memoryData.responseStatus ||
+                    "No translation result";
+
+                throw new Error(String(detail));
+            }
+
+            translated = memoryData.responseData.translatedText;
         }
 
-        output.value = data.responseData.translatedText;
-
+        output.value = translated;
         status.textContent = "Translation completed! ✅";
+        saveHistory(text, translated);
 
-        saveHistory(text,output.value);
+    } catch (error) {
 
-    } catch(error) {
+        console.error("LinguaX translation error:", error);
 
         status.textContent =
-        "Translation failed. Please check your internet connection or try again.";
+            "Translation error: " +
+            (error && error.message
+                ? error.message
+                : "Translation service unavailable") +
+            ". Please try again.";
 
+    } finally {
+
+        if (translateButton) {
+            translateButton.disabled = false;
+        }
     }
 }
 
-/* VOICE RECOGNITION — IMPROVED */
+/* VOICE RECOGNITION — SEPARATE SPEAK AND STOP */
 
 let recognition = null;
 let isListening = false;
+let voiceFinalText = "";
+let stopWasRequested = false;
 
 function startVoice() {
 
@@ -708,54 +786,103 @@ function startVoice() {
 
     if (!SpeechRecognition) {
         status.textContent =
-        "Voice recognition is not supported here. Please open LinguaX in Google Chrome.";
+            "Voice recognition is not supported by this browser. Please use Google Chrome.";
         return;
     }
 
-    // Click Speak again to stop recording.
-    if (recognition && isListening) {
-        stopVoice();
-        return;
-    }
-
-    // Microphone needs HTTPS, except localhost.
-    if (!window.isSecureContext &&
-        location.hostname !== "localhost" &&
-        location.hostname !== "127.0.0.1") {
-
+    if (recognition || isListening) {
         status.textContent =
-        "Microphone needs a secure HTTPS connection. Open the GitHub Pages link.";
+            "Microphone is already active. Press Stop to finish.";
         return;
     }
 
     try {
 
         const currentRecognition = new SpeechRecognition();
+
         recognition = currentRecognition;
+        stopWasRequested = false;
 
-        currentRecognition.lang = source.value || "en";
-        currentRecognition.continuous = true;
-        currentRecognition.interimResults = true;
-        currentRecognition.maxAlternatives = 1;
+        voiceFinalText = input.value.trim();
 
-        let finalTranscript = input.value.trim();
-
-        if (finalTranscript) {
-            finalTranscript += " ";
+        if (voiceFinalText) {
+            voiceFinalText += " ";
         }
+
+        // Speech recognition language mapping.
+        const speechLocales = {
+            "en": "en-US",
+            "ur": "ur-PK",
+            "sd": "sd-IN",
+            "hi": "hi-IN",
+            "ar": "ar-SA",
+            "zh-CN": "zh-CN",
+            "ja": "ja-JP",
+            "ko": "ko-KR",
+            "fr": "fr-FR",
+            "de": "de-DE",
+            "es": "es-ES",
+            "it": "it-IT",
+            "pt": "pt-BR",
+            "ru": "ru-RU",
+            "tr": "tr-TR",
+            "bn": "bn-IN",
+            "pa": "pa-IN",
+            "fa": "fa-IR",
+            "id": "id-ID",
+            "ms": "ms-MY",
+            "th": "th-TH",
+            "vi": "vi-VN",
+            "nl": "nl-NL",
+            "pl": "pl-PL",
+            "sv": "sv-SE",
+            "no": "nb-NO",
+            "da": "da-DK",
+            "fi": "fi-FI",
+            "he": "he-IL",
+            "uk": "uk-UA",
+            "ro": "ro-RO",
+            "cs": "cs-CZ",
+            "hu": "hu-HU",
+            "tl": "fil-PH",
+            "ne": "ne-NP",
+            "ta": "ta-IN",
+            "te": "te-IN",
+            "mr": "mr-IN",
+            "gu": "gu-IN",
+            "kn": "kn-IN",
+            "ml": "ml-IN",
+            "ps": "ps-AF",
+            "so": "so-SO",
+            "sr": "sr-RS",
+            "hr": "hr-HR",
+            "bg": "bg-BG",
+            "sq": "sq-AL",
+            "am": "am-ET"
+        };
+
+        currentRecognition.lang =
+            speechLocales[source.value] ||
+            source.value ||
+            "en-US";
+
+        currentRecognition.continuous = true;
+
+        // Show only final results to avoid temporary incorrect words.
+        currentRecognition.interimResults = false;
+
+        currentRecognition.maxAlternatives = 3;
 
         currentRecognition.onstart = function () {
 
             isListening = true;
 
             status.textContent =
-            "🎤 Listening... Speak now. Click Speak again to stop.";
+                "🎤 Listening... Speak now, then press Stop.";
 
         };
 
         currentRecognition.onresult = function (event) {
-
-            let interimTranscript = "";
 
             for (
                 let i = event.resultIndex;
@@ -763,56 +890,52 @@ function startVoice() {
                 i++
             ) {
 
-                const transcript =
-                event.results[i][0].transcript;
+                const result = event.results[i];
 
-                if (event.results[i].isFinal) {
+                if (
+                    result.isFinal &&
+                    result[0] &&
+                    result[0].transcript
+                ) {
 
-                    finalTranscript += transcript + " ";
-
-                } else {
-
-                    interimTranscript += transcript;
+                    voiceFinalText +=
+                        result[0].transcript.trim() + " ";
 
                 }
-
             }
 
-            input.value =
-            finalTranscript + interimTranscript;
-
+            input.value = voiceFinalText.trim();
         };
 
         currentRecognition.onerror = function (event) {
 
-            isListening = false;
-
             const messages = {
 
                 "not-allowed":
-                "Microphone permission is blocked. Allow Microphone for this site in Chrome, then reload.",
+                    "Microphone permission is blocked. Allow microphone access in Chrome.",
 
                 "service-not-allowed":
-                "Chrome speech service is unavailable or blocked.",
+                    "The browser speech service is unavailable.",
 
                 "audio-capture":
-                "No microphone was detected. Check your microphone connection and Windows permission.",
+                    "No microphone was detected. Check Windows microphone access.",
 
                 "no-speech":
-                "No speech was detected. Click Speak and try again.",
+                    "No speech was detected. Press Speak and try again.",
 
                 "network":
-                "Voice recognition needs an internet connection. Check your connection and try again.",
+                    "The browser speech service could not connect. Voice recognition needs internet access.",
 
                 "language-not-supported":
-                "This language is not supported by your browser's voice recognition."
+                    "This language is not supported by browser voice recognition."
 
             };
 
             status.textContent =
-            messages[event.error] ||
-            ("Microphone error: " + event.error + ". Please try again.");
+                messages[event.error] ||
+                ("Microphone error: " + event.error);
 
+            isListening = false;
         };
 
         currentRecognition.onend = function () {
@@ -823,52 +946,86 @@ function startVoice() {
                 recognition = null;
             }
 
-            if (
+            if (stopWasRequested) {
+
+                stopWasRequested = false;
+
+                const finalText = input.value.trim();
+
+                if (finalText) {
+
+                    status.textContent =
+                        "Voice stopped. Translating...";
+
+                    translateText();
+
+                } else {
+
+                    status.textContent =
+                        "Voice input stopped.";
+
+                }
+
+            } else if (
                 status.textContent.indexOf("Microphone") === -1 &&
-                status.textContent.indexOf("Voice recognition") === -1 &&
-                status.textContent.indexOf("language") === -1
+                status.textContent.indexOf("browser") === -1 &&
+                status.textContent.indexOf("speech") === -1
             ) {
 
-                status.textContent = "Voice input stopped.";
+                status.textContent =
+                    "Voice input ended. Press Speak to start again.";
 
             }
-
         };
 
-        isListening = true;
         currentRecognition.start();
+
+        status.textContent = "Starting microphone...";
 
     } catch (error) {
 
-        isListening = false;
         recognition = null;
+        isListening = false;
 
         status.textContent =
-        error.name === "InvalidStateError"
-        ? "Microphone is already starting. Wait a moment and try again."
-        : "Could not start the microphone. Check Chrome microphone permission and try again.";
-
+            error.name === "InvalidStateError"
+                ? "Microphone is already starting. Wait and try again."
+                : "Could not start microphone: " +
+                    (error.message || error.name);
     }
-
 }
 
 function stopVoice() {
 
-    if (recognition && isListening) {
+    if (!recognition) {
 
-        try {
+        isListening = false;
 
-            recognition.stop();
+        document.getElementById("status").textContent =
+            "Microphone is not running. Press Speak first.";
 
-        } catch (error) {
-
-            isListening = false;
-            recognition = null;
-
-        }
-
+        return;
     }
 
+    stopWasRequested = true;
+
+    document.getElementById("status").textContent =
+        "Stopping microphone...";
+
+    try {
+
+        recognition.stop();
+
+    } catch (error) {
+
+        recognition = null;
+        isListening = false;
+        stopWasRequested = false;
+
+        document.getElementById("status").textContent =
+            "Could not stop microphone: " +
+            (error.message || error.name);
+    }
 }
 
 /* SPEECH OUTPUT */
@@ -876,7 +1033,7 @@ function stopVoice() {
 function speakOutput() {
 
     const text =
-    document.getElementById("outputText").value;
+        document.getElementById("outputText").value;
 
     if (!text) {
 
@@ -886,12 +1043,11 @@ function speakOutput() {
     }
 
     const speech =
-    new SpeechSynthesisUtterance(text);
+        new SpeechSynthesisUtterance(text);
 
     speech.lang = target.value;
 
     window.speechSynthesis.speak(speech);
-
 }
 
 /* COPY */
@@ -907,7 +1063,7 @@ function copyOutput() {
 function copyText(id) {
 
     const text =
-    document.getElementById(id).value;
+        document.getElementById(id).value;
 
     if (!text) return;
 
@@ -916,7 +1072,7 @@ function copyText(id) {
     .then(() => {
 
         document.getElementById("status").textContent =
-        "Copied successfully! ✅";
+            "Copied successfully! ✅";
 
     })
 
@@ -926,7 +1082,6 @@ function copyText(id) {
         document.execCommand("copy");
 
     });
-
 }
 
 /* CLEAR */
@@ -937,8 +1092,7 @@ function clearText() {
     document.getElementById("outputText").value = "";
 
     document.getElementById("status").textContent =
-    "Text cleared.";
-
+        "Text cleared.";
 }
 
 /* HISTORY */
@@ -946,7 +1100,7 @@ function clearText() {
 function saveHistory(input,output) {
 
     let history =
-    JSON.parse(localStorage.getItem("linguaxHistory") || "[]");
+        JSON.parse(localStorage.getItem("linguaxHistory") || "[]");
 
     history.unshift({
 
@@ -962,13 +1116,12 @@ function saveHistory(input,output) {
         "linguaxHistory",
         JSON.stringify(history)
     );
-
 }
 
 function showHistory() {
 
     let history =
-    JSON.parse(localStorage.getItem("linguaxHistory") || "[]");
+        JSON.parse(localStorage.getItem("linguaxHistory") || "[]");
 
     if (!history.length) {
 
@@ -984,7 +1137,6 @@ function showHistory() {
         ).join("\n\n")
 
     );
-
 }
 
 /* NAVIGATION */
@@ -1002,7 +1154,7 @@ function showPage(page,button) {
     if (page === "translator") {
 
         document.getElementById("translator")
-        .scrollIntoView({behavior:"smooth"});
+            .scrollIntoView({behavior:"smooth"});
 
     }
 
@@ -1030,7 +1182,6 @@ function showPage(page,button) {
         });
 
     }
-
 }
 
 </script>
